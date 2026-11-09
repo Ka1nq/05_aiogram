@@ -9,16 +9,17 @@ from dotenv import load_dotenv
 from aiohttp_socks import ProxyConnector
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram import Bot, Dispatcher, F
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from config import BOT_TOKEN, PROXY_URL
+from keyboards import get_main_keyboard
 
-# Вся база для коректного запуска бота
-load_dotenv()
-Proxy_url = 'socks5://127.0.0.1:10808'
-session = AiohttpSession(proxy=Proxy_url)
-bot = Bot(token=os.getenv('BOT_TOKEN'), session=session)
+
+# Инициализация бота и диспетчера
+session = AiohttpSession(proxy=PROXY_URL)
+bot = Bot(token=BOT_TOKEN, session=session)
 dp = Dispatcher()
 
 # Класс для ожидания города
@@ -83,15 +84,7 @@ def get_user_stats(user_id):
 # Обработчик команды 'start'
 @dp.message(Command('start'))
 async def cmd_start(message: Message):
-    btn_weather = KeyboardButton(text='Погода в городе')
-    btn_help = KeyboardButton(text='Помощь')
-    btn_quotes = KeyboardButton(text='Цитата')
-    btn_history = KeyboardButton(text='История')
-    kb =[
-        [btn_weather, btn_quotes],
-        [btn_help, btn_history]
-    ]
-    keyboard = ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
+    keyboard = get_main_keyboard()
     await message.answer(f'Привет {message.from_user.first_name}!\nВыбери действие:',
                          reply_markup=keyboard)
 
@@ -131,7 +124,7 @@ async def get_weather_by_city(message: Message, state: FSMContext):
     geo_url = f'https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1&language=ru&format=json'
     await message.answer(f'Ищу погоду для города {city_name}...')
     try:
-        connector = ProxyConnector.from_url(Proxy_url)
+        connector = ProxyConnector.from_url(PROXY_URL)
         async with aiohttp.ClientSession(connector=connector) as session:
             async with session.get(geo_url) as geo_response:
                 geo_data = await geo_response.json()
