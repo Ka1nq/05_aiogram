@@ -1,134 +1,16 @@
 # Все необходимые импорты
-import random
-import aiohttp
-import json
 import asyncio
-import os
-from dotenv import load_dotenv
-from aiohttp_socks import ProxyConnector
 from aiogram.client.session.aiohttp import AiohttpSession
-from aiogram import Bot, Dispatcher, F
-from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
-from aiogram.filters import Command, StateFilter
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.state import State, StatesGroup
+from aiogram import Bot, Dispatcher
 from config import BOT_TOKEN, PROXY_URL
-from keyboards import get_main_keyboard
-from database import init_bd, save_weather, get_user_history, get_user_stats
-
+from database import init_bd
+from handlers import start_router, weather_router, quotes_router, inline_router
 
 # Инициализация бота и диспетчера
 session = AiohttpSession(proxy=PROXY_URL)
 bot = Bot(token=BOT_TOKEN, session=session)
 dp = Dispatcher()
-
-# Класс для ожидания города
-class WeatherState(StatesGroup):
-    waiting_for_city = State()
-
-# Обработчик команды 'start'
-@dp.message(Command('start'))
-async def cmd_start(message: Message):
-    keyboard = get_main_keyboard()
-    await message.answer(f'Привет {message.from_user.first_name}!\nВыбери действие:',
-                         reply_markup=keyboard)
-
-# Обработчик команды 'stats' - выводит кол-во запросов погоды у пользователя
-@dp.message(Command('stats'))
-async def show_stats(message: Message):
-    user_id = message.from_user.id
-    count = get_user_stats(user_id)
-    await message.answer(f'Ты запрашивал погоду {count} раз(а)')
-
-# Обработчик кнопки 'История'
-@dp.message(F.text == 'История')
-async def show_history(message: Message):
-    user_id = message.from_user.id
-    history = get_user_history(user_id)
-    if not history:
-        await message.answer('У тебя пока нету истории')
-        return
-    response_text = 'Твои последние запросы:\n\n'
-    for row in history:
-        city = row[0]
-        temp = row[1]
-        date = row[2][:16]
-        response_text += f'{city}: {temp}℃ ({date})\n'
-    await message.answer(response_text)
-
-# Обработчик кнопки 'Погода в городе'
-@dp.message(F.text == 'Погода в городе')
-async def ask_city(message: Message, state: FSMContext):
-    await state.set_state(WeatherState.waiting_for_city)
-    await message.answer('Напиши название города (например, Москва):')
-
-# Обработчик ожидания + парсер для нужного города по запросу пользователя
-@dp.message(StateFilter(WeatherState.waiting_for_city))
-async def get_weather_by_city(message: Message, state: FSMContext):
-    city_name = message.text.strip()
-    geo_url = f'https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1&language=ru&format=json'
-    await message.answer(f'Ищу погоду для города {city_name}...')
-    try:
-        connector = ProxyConnector.from_url(PROXY_URL)
-        async with aiohttp.ClientSession(connector=connector) as session:
-            async with session.get(geo_url) as geo_response:
-                geo_data = await geo_response.json()
-                if 'results' not in geo_data:
-                    await message.answer('Не найден город с таким названием. Попробуйте еще раз')
-                    return
-                lat = geo_data['results'][0]['latitude']
-                lon = geo_data['results'][0]['longitude']
-            weather_url = f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m&current=temperature_2m'
-            async with session.get(weather_url) as weather_response:
-                weather_data = await weather_response.json()
-                temp = weather_data['current']['temperature_2m']
-                user_id = message.from_user.id
-                save_weather(user_id, city_name, temp)
-                await message.answer(f'Сейчас в городе {city_name}: {temp}℃')
-    except Exception as e:
-        await message.answer('Произошла ошибка при запросе.')
-        print(f'Ошибка API: {e}')
-    finally:
-       await state.clear()
-
-# Обработчик кнопки 'Цитата'
-@dp.message(F.text == 'Цитата')
-async def handle_quotes(message: Message):
-    try:
-        file_path = os.path.join(os.path.dirname(__file__), 'quotes.json')
-        with open(file_path, 'r', encoding='utf-8') as f:
-            quotes_list = json.load(f)
-            if not quotes_list:
-                await message.answer('Файл с цитатми пуст :(')
-                return
-            random_quote = random.choice(quotes_list)
-            text = random_quote['text']
-            author = random_quote['author']
-            await message.answer(f'{text}\n\n©{author}')
-    except FileNotFoundError:
-        await message.answer('Ошибка файл с цитатами не найден')
-    except Exception as e:
-        await message.answer('Не удалось получить цитату')
-        print(f'Ошибка: {e}')
-
-# Обработчик команды 'help' и кнокпи 'Помощь'
-@dp.message(Command('help'))
-@dp.message(F.text == 'Помощь')
-async def cmd_help(message: Message):
-    await message.answer('Вот что я умею: \n/start - Запустить бота\n/help - Помощь')
-
-# Обработчик команды 'inline' (тестовая кнопка под сообщением)
-@dp.message(Command('inline'))
-async def cmd_inline(message: Message):
-    btn = InlineKeyboardButton(text='Нажми на меня', callback_data='first_inline_btn')
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[[btn]])
-    await message.answer('Вот моя первая кнопка под сообщением!', reply_markup=keyboard)
-
-# Результат выполнения кнокпи 'inline'
-@dp.callback_query(F.data == 'first_inline_btn')
-async def process_test_button(callback: CallbackQuery):
-    await callback.answer('Ура ты нажал!')
-    await callback.message.edit_text('Текст изменился. Кнопка работает)')
+dp.include_routers(start_router, weather_router, quotes_router, inline_router)
 
 # Функция, которая начинает опрос серверов Телеграм
 async def main():
