@@ -2,15 +2,19 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import Command
 from keyboards import get_main_inline_keyboard
+from database import add_user
 
 start_router = Router()
 
 # Обработчик команды 'start'
 @start_router.message(Command('start'))
 async def cmd_start(message: Message):
-    keyboard = get_main_inline_keyboard()
-    await message.answer(f'Привет {message.from_user.first_name}!\nВыбери действие:',
-                         reply_markup=keyboard)
+    user_id = message.from_user.id
+    username = message.from_user.username
+    first_name = message.from_user.first_name
+    add_user(user_id, username, first_name)
+    await message.answer(f'Привет {first_name}!\nВыбери действие:',
+                         reply_markup=get_main_inline_keyboard())
 
 @start_router.message(Command('help'))
 async def cmd_help(message: Message):
