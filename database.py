@@ -103,12 +103,3 @@ def get_user_subscriptions(user_id):
     conn.close()
     return [row[0] for row in rows]
 
-# ТЕСТ
-if __name__ == '__main__':
-    init_bd()
-    test_user_id = 111222333
-    add_user(test_user_id, '', 'test_user')
-    add_subscriptions(test_user_id, 'Москва')
-    add_subscriptions(test_user_id, 'Омск')
-    subs = get_user_subscriptions(test_user_id)
-    print(f"Подписки теста: {subs}")
