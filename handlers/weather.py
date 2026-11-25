@@ -1,11 +1,11 @@
 from aiogram import Router, F
-from aiogram.types import Message
+from aiogram.types import Message, CallbackQuery
 from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiohttp_socks import ProxyConnector
 from config import PROXY_URL
-from database import init_bd, save_weather, get_user_history, get_user_stats
+from database import save_weather, get_user_history, get_user_stats
 import aiohttp
 
 weather_router = Router()
@@ -15,12 +15,13 @@ class WeatherState(StatesGroup):
     waiting_for_city = State()
 
 # Обработчик кнопки 'История'
-@weather_router.message(F.text == 'История')
-async def show_history(message: Message):
-    user_id = message.from_user.id
+@weather_router.callback_query(F.data == 'btn_history')
+async def callback_history(callback: CallbackQuery):
+    await callback.answer()
+    user_id = callback.from_user.id
     history = get_user_history(user_id)
     if not history:
-        await message.answer('У тебя пока нету истории')
+        await callback.message.edit_text('У тебя пока нету истории')
         return
     response_text = 'Твои последние запросы:\n\n'
     for row in history:
@@ -28,17 +29,18 @@ async def show_history(message: Message):
         temp = row[1]
         date = row[2][:16]
         response_text += f'{city}: {temp}℃ ({date})\n'
-    await message.answer(response_text)
+    await callback.message.edit_text(response_text)
 
 # Обработчик кнопки 'Погода в городе'
-@weather_router.message(F.text == 'Погода в городе')
-async def ask_city(message: Message, state: FSMContext):
+@weather_router.callback_query(F.data == 'btn_weather')
+async def callback_weather(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
     await state.set_state(WeatherState.waiting_for_city)
-    await message.answer('Напиши название города (например, Москва):')
+    await callback.message.answer('Напиши название города (например, Москва):')
 
 # Обработчик ожидания + парсер для нужного города по запросу пользователя
 @weather_router.message(StateFilter(WeatherState.waiting_for_city))
-async def get_weather_by_city(message: Message, state: FSMContext):
+async def process_city_input(message: Message, state: FSMContext):
     city_name = message.text.strip()
     geo_url = f'https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1&language=ru&format=json'
     await message.answer(f'Ищу погоду для города {city_name}...')

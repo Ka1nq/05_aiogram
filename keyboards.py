@@ -1,12 +1,12 @@
-from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-def get_main_keyboard():
-    btn_weather = KeyboardButton(text='Погода в городе')
-    btn_help = KeyboardButton(text='Помощь')
-    btn_quotes = KeyboardButton(text='Цитата')
-    btn_history = KeyboardButton(text='История')
+def get_main_inline_keyboard():
+    btn_weather = InlineKeyboardButton(text='Погода', callback_data='btn_weather')
+    btn_help = InlineKeyboardButton(text='Помощь', callback_data='btn_help')
+    btn_quotes = InlineKeyboardButton(text='Цитата', callback_data='btn_quotes')
+    btn_history = InlineKeyboardButton(text='История', callback_data='btn_history')
     kb =[
         [btn_weather, btn_quotes],
         [btn_help, btn_history]
     ]
-    return ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
+    return InlineKeyboardMarkup(inline_keyboard=kb, resize_keyboard=True)
