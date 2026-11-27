@@ -83,11 +83,21 @@ def add_user(user_id, username, first_name):
     conn.close()
 
 # Добавление подписки
-def add_subscriptions(user_id, city):
+def add_subscription(user_id, city):
     db_path = os.path.join(os.path.dirname(__file__), 'bot_database.db')
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     cursor.execute('INSERT OR IGNORE INTO subscriptions (user_id, city) VALUES (?, ?)',
+                   (user_id, city))
+    conn.commit()
+    conn.close()
+
+# Удаление подписки
+def remove_subscription(user_id, city):
+    db_path = os.path.join(os.path.dirname(__file__), 'bot_database.db')
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM subscriptions WHERE user_id = ? AND city = ?',
                    (user_id, city))
     conn.commit()
     conn.close()
