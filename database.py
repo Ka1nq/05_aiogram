@@ -113,3 +113,12 @@ def get_user_subscriptions(user_id):
     conn.close()
     return [row[0] for row in rows]
 
+# Получение всех подписок из базы
+def get_all_subscriptions():
+    db_path = os.path.join(os.path.dirname(__file__), 'bot_database.db')
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute('SELECT user_id, city FROM subscriptions')
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
