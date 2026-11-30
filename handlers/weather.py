@@ -54,13 +54,17 @@ async def process_city_input(message: Message, state: FSMContext):
                     return
                 lat = geo_data['results'][0]['latitude']
                 lon = geo_data['results'][0]['longitude']
-            weather_url = f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m&current=temperature_2m'
+            weather_url = f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m&current=temperature_2m,apparent_temperature'
             async with session.get(weather_url) as weather_response:
                 weather_data = await weather_response.json()
                 temp = weather_data['current']['temperature_2m']
+                feels_temp = weather_data['current'].get('apparent_temperature')
                 user_id = message.from_user.id
-                save_weather(user_id, city_name, temp)
-                await message.answer(f'Сейчас в городе {city_name}: {temp}℃')
+                save_weather(user_id, city_name, temp, feels_temp)
+                if feels_temp is not None:
+                    await message.answer(f'Сейчас в городе {city_name}: {temp}℃ (ощущатеся как {feels_temp}℃)')
+                else:
+                    await message.answer(f'Сейчас в городе {city_name}: {temp}℃')
     except Exception as e:
         await message.answer('Произошла ошибка при запросе.')
         print(f'Ошибка API: {e}')
