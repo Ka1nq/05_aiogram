@@ -13,7 +13,7 @@ async def cmd_start(message: Message):
     username = message.from_user.username
     first_name = message.from_user.first_name
     add_user(user_id, username, first_name)
-    await message.answer(f'Привет {first_name}!\nВыбери действие:',
+    await message.answer(f'👋Привет, {first_name}!\nВыбери действие на кнопках ниже👇',
                          reply_markup=get_main_inline_keyboard())
 
 # Обработчик команды 'help'

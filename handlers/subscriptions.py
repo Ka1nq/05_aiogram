@@ -41,7 +41,7 @@ async def process_sub_city(message: Message, state: FSMContext):
     user_id = message.from_user.id
     add_subscription(user_id, city)
     await state.clear()
-    await message.answer(f'Город {city} добавлен в твои подписки', reply_markup=get_main_inline_keyboard())
+    await message.answer(f'✅Отлично! Теперь я буду следить за погодой в городе {city}.', reply_markup=get_main_inline_keyboard())
 
 # Обработчик кнопки с крестиком (удаление города из подписок)
 @subs_router.callback_query(F.data.startswith('del_sub_'))

@@ -21,14 +21,14 @@ async def callback_history(callback: CallbackQuery):
     user_id = callback.from_user.id
     history = get_user_history(user_id)
     if not history:
-        await callback.message.edit_text('У тебя пока нету истории')
+        await callback.message.edit_text('📭У тебя пока нету истории запросов. Нажми "Погода", чтобы начать!')
         return
-    response_text = 'Твои последние запросы:\n\n'
+    response_text = '🕰️Твои последние запросы:\n\n'
     for row in history:
         city = row[0]
         temp = row[1]
         date = row[2][:16]
-        response_text += f'{city}: {temp}℃ ({date})\n'
+        response_text += f'📍{city}: {temp}℃ ({date})\n'
     await callback.message.edit_text(response_text)
 
 # Обработчик кнопки 'Погода в городе'
@@ -43,14 +43,14 @@ async def callback_weather(callback: CallbackQuery, state: FSMContext):
 async def process_city_input(message: Message, state: FSMContext):
     city_name = message.text.strip()
     geo_url = f'https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1&language=ru&format=json'
-    await message.answer(f'Ищу погоду для города {city_name}...')
+    await message.answer(f'Ищу погоду для города {city_name}...⏳')
     try:
         connector = ProxyConnector.from_url(PROXY_URL)
         async with aiohttp.ClientSession(connector=connector) as session:
             async with session.get(geo_url) as geo_response:
                 geo_data = await geo_response.json()
                 if 'results' not in geo_data:
-                    await message.answer('Не найден город с таким названием. Попробуйте еще раз')
+                    await message.answer('🔍❌Не найден город с таким названием. Попробуйте еще раз')
                     return
                 lat = geo_data['results'][0]['latitude']
                 lon = geo_data['results'][0]['longitude']
@@ -66,7 +66,7 @@ async def process_city_input(message: Message, state: FSMContext):
                 else:
                     await message.answer(f'Сейчас в городе {city_name}: {temp}℃')
     except Exception as e:
-        await message.answer('Произошла ошибка при запросе.')
+        await message.answer('⚠️Произошла ошибка при запросе.')
         print(f'Ошибка API: {e}')
     finally:
        await state.clear()
@@ -76,4 +76,4 @@ async def process_city_input(message: Message, state: FSMContext):
 async def show_stats(message: Message):
     user_id = message.from_user.id
     count = get_user_stats(user_id)
-    await message.answer(f'Ты запрашивал погоду {count} раз(а).')
+    await message.answer(f'📊Ты запрашивал погоду {count} раз(а).')

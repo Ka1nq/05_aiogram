@@ -37,15 +37,15 @@ async def check_weather_for_subs(bot: Bot):
                     if max_diff < 2:
                         continue
                     if new_feels is not None:
-                        weather_text = f'Температура: {new_temp}℃ (ощущается как {new_feels}℃).\n\n'
+                        weather_text = f'🌡️Температура: {new_temp}℃ (ощущается как {new_feels}℃).\n\n'
                     else:
-                        weather_text = f'Температура: {new_temp}℃.\n\n'
+                        weather_text = f'🌡️Температура: {new_temp}℃.\n\n'
                     if max_diff >= 7:
-                        alert_text = f'РЕЗКО ПОХОЛОДАЛО! Оденься как можно теплее!' if main_change < 0 else 'РЕЗКО ПОТПЛЕЛО! На улице жара!'
+                        alert_text = f'🥶РЕЗКО ПОХОЛОДАЛО! Оденься как можно теплее!' if main_change < 0 else '🥵РЕЗКО ПОТПЛЕЛО! На улице жара!'
                     elif max_diff >= 4:
-                        alert_text = f'Заметно похолодало. Не забудь взять что-нибудь теплое.' if main_change < 0 else 'Заметно потеплело. Отличный день!'
+                        alert_text = f'❄️Заметно похолодало. Не забудь взять что-нибудь теплое.' if main_change < 0 else '🔥Заметно потеплело. Отличный день!'
                     else:
-                        alert_text = f'Немного похолодало.' if main_change < 0 else 'Немного потеплело.'
+                        alert_text = f'🍃Немного похолодало.' if main_change < 0 else '🌞Немного потеплело.'
                     final_message = f'{city}:\n{weather_text}{alert_text}'
                     await bot.send_message(user_id, final_message)
                     save_weather(user_id, city, new_temp, new_feels)
