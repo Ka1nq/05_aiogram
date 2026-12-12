@@ -36,12 +36,27 @@
     ```bash
    git clone https://github.com/Ka1nq/05_aiogram.git
    cd 05_aiogram
-2. Создайте и активируете виртуальное окружение: 
+   ```
+2. Создайте и активируете виртуальное окружение:
+    ```bash
     python -m venv venv
+    # Для Windows:
+    venv/Scripts/activate
+    # Для Linux/Mac:
     source venv/bin/activate
+    ```
 3. Установите зависимости:
+    ```bash
     pip install -r requirements.txt
+    ```
 4. Создайте файл .env в корневой папке и добавьте туда токен бота:
+    ```bash
     BOT_TOKEN=ваш_токен_от_botfather
+    ```
 5. Запустите бота:
+    ```bash
     python bot.py
+    ```
+
+## 📸Скриншоты
+![Интерфейс бота](screenshot.jpg)
