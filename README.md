@@ -59,4 +59,4 @@
     ```
 
 ## 📸Скриншоты
-![Интерфейс бота](screenshot.jpg)
+<img src="screenshot.jpg" alt="Интерфейс бота" width="350">
