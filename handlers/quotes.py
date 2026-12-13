@@ -12,7 +12,7 @@ async def callback_quotes(callback: CallbackQuery):
     await callback.answer()
     try:
         base_dir = os.path.dirname(os.path.dirname(__file__))
-        file_path = os.path.join(base_dir, 'quotes.json')
+        file_path = os.path.join(base_dir, 'quotes_ru_clean.json')
         with open(file_path, 'r', encoding='utf-8') as f:
             quotes_list = json.load(f)
             if not quotes_list:
@@ -21,7 +21,10 @@ async def callback_quotes(callback: CallbackQuery):
             random_quote = random.choice(quotes_list)
             text = random_quote['text']
             author = random_quote['author']
-            await callback.message.edit_text(f'{text}\n\n©{author}')
+            if author:
+                await callback.message.edit_text(f'{text}\n\n©{author}')
+            else:
+                await callback.message.edit_text(f'{text}')
     except FileNotFoundError:
         await callback.message.edit_text('Ошибка файл с цитатами не найден')
     except Exception as e:
